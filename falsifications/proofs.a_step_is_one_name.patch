@@ -1,0 +1,17 @@
+Falsifies `subtree_scope::proofs::a_step_is_one_name`.
+
+The defect: `is_name` forgets `..`. A path could then go up out of the grant.
+
+Expected to fail: the assertion inside the lookup that no step is `..`.
+
+diff --git a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -127,7 +127,6 @@
+ pub fn is_name(component: &[u8]) -> bool {
+     !component.is_empty()
+         && component != b"."
+-        && component != b".."
+         && !component.contains(&b'/')
+         && !component.contains(&0)
+ }

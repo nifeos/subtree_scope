@@ -1,0 +1,19 @@
+Falsifies `subtree_scope::proofs::a_badge_once_bound_is_never_open_again`.
+
+The defect: `unbind` returns a badge to open instead of revoking it, so a revoked client gets the
+whole endpoint back.
+
+Expected to fail: the assertion that a badge once bound is never open again.
+
+diff --git a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -393,7 +393,7 @@
+             Binding::SyncOnly => None,
+             _ => return Err(Refusal::Refused),
+         };
+-        self.state[i] = Binding::Revoked;
++        self.state[i] = Binding::Unbound;
+         Ok(held)
+     }
+ }
