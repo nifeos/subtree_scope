@@ -4,4 +4,6 @@
 # refused too, so this list can only shrink by a diff that says why.
 
 # Mutation census row carried from the source tree, as counts: caught 57, missed 1, timeout 0, unviable 4.
-# The 1 missed mutant(s) are not listed here because the census did not record which; the first weekly mutation run names each, and each goes below as `<file>:<line> # <reason>`.
+# The one missed mutant replaces the match guard `i != 0` in `Bindings::unbind` with `true`.
+
+src/lib.rs:388 # state[0] is never Bound or SyncOnly, because slot_to_bind refuses index 0 and nothing else writes either, so with the guard gone badge 0 still reaches the refusal arm below
