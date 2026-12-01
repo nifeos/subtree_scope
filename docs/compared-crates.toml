@@ -1,0 +1,16 @@
+# What the README's "How it differs from" section makes claims about, each at the version or
+# release the claims were read from and the date (UTC) it was read. The template's check holds
+# this file and the section together, and its weekly run opens an issue when one of them
+# releases a newer version.
+
+[[crate]]
+name = "cap-std"
+version = "4.0.3"
+read = 2026-12-01
+
+# openat2 is a system call, read from its manual page in a release of the Linux man-pages project.
+[[project]]
+name = "openat2"
+repository = "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git"
+revision = "man-pages-6.20"
+read = 2026-12-01
