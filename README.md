@@ -160,7 +160,8 @@ Each patch's opening lines name the check it expects to fail.
 Both confine path resolution beneath a directory, and both read paths that this crate refuses.
 
 [`openat2(2)`](https://man7.org/linux/man-pages/man2/openat2.2.html) is a Linux system call, so
-the kernel enforces it on a real filesystem. Its `RESOLVE_BENEATH` flag fails the call when any
+the kernel enforces it on a real filesystem; what follows comes from its manual page in
+man-pages-6.20. Its `RESOLVE_BENEATH` flag fails the call when any
 component of the resolution is not a descendant of the starting directory, and it rejects
 absolute paths and absolute symbolic links. A `..` or a relative link that stays beneath still
 resolves. `RESOLVE_NO_SYMLINKS` refuses every link with `ELOOP`, and `RESOLVE_NO_XDEV` refuses a
@@ -169,7 +170,7 @@ difference: it refuses every `..` with `EINVAL`, even one that would stay beneat
 lists `EAGAIN` for a race in which the kernel cannot rule out an escape through `..`; a walk here
 never resolves `..`, so it has no such case.
 
-[`cap-std`](https://github.com/bytecodealliance/cap-std) gives a Rust program a `Dir` type whose
+[`cap-std`](https://github.com/bytecodealliance/cap-std) 4.0.3 gives a Rust program a `Dir` type whose
 methods open only paths beneath it, using `openat2` on Linux 5.6 and newer. It follows a symbolic
 link as long as the link stays within the `Dir`, and it always refuses a link to an absolute path.
 A `..` or a link that leads out returns `PermissionDenied`. Its README says that `cap-std` is not
@@ -180,6 +181,10 @@ This crate is neither a system call nor a file API. A server calls it to decide,
 what that client's paths and handles reach. It adds what neither of the others has: the badge
 table that binds, scopes and revokes each client, and Kani proofs of the walk and the table. It
 gives up symbolic links inside a grant and every `..` in exchange for a rule small enough to prove.
+
+Each claim above describes the version it names. [`docs/compared-crates.toml`](docs/compared-crates.toml)
+records the date of each reading; a weekly check opens an issue when `cap-std` or the manual pages
+release a newer version.
 
 ## Minimum Rust version
 
