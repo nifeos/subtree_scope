@@ -18,4 +18,10 @@ What a run is:
    not against the stranger.
 4. Record the date on the line below.
 
-Last run: none
+Last run: 2026-12-02
+
+Result of that run, the first, on version 0.1.0 at `8005bc0` before any tag: the stranger reached a
+passing build, 12 unit tests and 3 documentation tests, the three bare-metal builds, all 6 Kani
+proofs in about 15 minutes, one falsification patch failing its harness as the README says, and
+the minimum Rust version, without opening a source file. It found no false claim in the README.
+The test passes. The full record is in [the run appendix](stranger-test-run-2026-12-02.md).
