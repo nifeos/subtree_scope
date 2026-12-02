@@ -6,6 +6,7 @@ sentence beside it.
 ## Unreleased
 
 - First version.
+- Error numbers are FreeBSD's (`sys/sys/errno.h`): `Refusal::Symlink` answers `ELOOP`, 62.
 
 ## BUGS
 

@@ -27,7 +27,7 @@
 //! link or crosses a mount. A bound badge reaches only its own root and handles. No sequence of
 //! binds and unbinds opens a badge again. A badge past the end of the table is never open.
 
-//! Each [`Refusal`] answers with one POSIX (Portable Operating System Interface) error number:
+//! Each [`Refusal`] answers with one error number, as FreeBSD numbers it (`sys/sys/errno.h`):
 //!
 //! | Refusal | errno | Value |
 //! |---|---|---|
@@ -36,7 +36,7 @@
 //! | [`Refusal::NotADirectory`] | `ENOTDIR` | 20 |
 //! | [`Refusal::IsADirectory`] | `EISDIR` | 21 |
 //! | [`Refusal::Narrowed`], [`Refusal::Refused`] | `EPERM` | 1 |
-//! | [`Refusal::Symlink`] | `ELOOP` | 40 |
+//! | [`Refusal::Symlink`] | `ELOOP` | 62 |
 //! | [`Refusal::MountCrossing`] | `EXDEV` | 18 |
 //! | [`Refusal::NotYours`] | `EBADF` | 9 |
 //!
@@ -74,8 +74,8 @@ pub enum Refusal {
     /// A step would carry fewer rights than the caller asked for. `EPERM`, the answer a directory
     /// open gives when the rights it holds cannot cover the rights it asks for.
     Narrowed,
-    /// A symbolic link, which a grant never follows. `ELOOP`, the error number `O_NOFOLLOW`
-    /// answers with.
+    /// A symbolic link, which a grant never follows. `ELOOP`, the error number POSIX (the Portable
+    /// Operating System Interface) gives an `O_NOFOLLOW` open that meets one.
     Symlink,
     /// A mount point, which a grant never crosses. `EXDEV`.
     MountCrossing,
@@ -93,8 +93,8 @@ impl Refusal {
     /// The numbers are the contract's own constants where it names them
     /// ([`directory::EINVAL`], [`directory::ENOTDIR`], [`directory::EISDIR`], [`directory::EPERM`] and
     /// [`file_system_contract::start_conventions::file_grant::EBADF`]), so a change there reaches this table. The
-    /// contract carries no constant for `ENOENT`, `ELOOP` or `EXDEV`. This function writes the Linux
-    /// numbers for those three, the numbering the whole contract uses.
+    /// contract carries no constant for `ENOENT`, `ELOOP` or `EXDEV`. This function writes FreeBSD's
+    /// numbers for those three (`sys/sys/errno.h`), the numbering the whole contract uses.
     pub const fn errno(self) -> i32 {
         match self {
             Refusal::Malformed => directory::EINVAL,
@@ -102,7 +102,7 @@ impl Refusal {
             Refusal::NotADirectory => directory::ENOTDIR,
             Refusal::IsADirectory => directory::EISDIR,
             Refusal::Narrowed | Refusal::Refused => directory::EPERM,
-            Refusal::Symlink => 40,       // ELOOP
+            Refusal::Symlink => 62,       // ELOOP
             Refusal::MountCrossing => 18, // EXDEV
             Refusal::NotYours => file_system_contract::start_conventions::file_grant::EBADF,
         }
@@ -836,10 +836,11 @@ mod tests {
         assert!(r.allows(directory::rights::DESCEND));
     }
 
-    /// The numbers are the file-service contract's (POSIX errno), spelled once per refusal; a
-    /// server answers a client with them and a client matches on them.
+    /// The numbers are FreeBSD's, as `sys/sys/errno.h` on freebsd-src main numbers them (revision
+    /// fe814492cbf0), transcribed here once per refusal; a server answers a
+    /// client with them and a client matches on them. A number that drifts from that table fails.
     #[test]
-    fn each_refusal_answers_with_its_posix_errno() {
+    fn each_refusal_answers_with_freebsds_errno() {
         for (refusal, errno) in [
             (Refusal::Malformed, 22),
             (Refusal::NotFound, 2),
@@ -847,7 +848,7 @@ mod tests {
             (Refusal::IsADirectory, 21),
             (Refusal::Narrowed, 1),
             (Refusal::Refused, 1),
-            (Refusal::Symlink, 40),
+            (Refusal::Symlink, 62),
             (Refusal::MountCrossing, 18),
             (Refusal::NotYours, 9),
         ] {
