@@ -92,7 +92,7 @@ impl Refusal {
     ///
     /// The numbers are the contract's own constants where it names them
     /// ([`directory::EINVAL`], [`directory::ENOTDIR`], [`directory::EISDIR`], [`directory::EPERM`] and
-    /// [`file_system_contract::verb::file_grant::EBADF`]), so a change there reaches this table. The
+    /// [`file_system_contract::start_conventions::file_grant::EBADF`]), so a change there reaches this table. The
     /// contract carries no constant for `ENOENT`, `ELOOP` or `EXDEV`. This function writes the Linux
     /// numbers for those three, the numbering the whole contract uses.
     pub const fn errno(self) -> i32 {
@@ -104,7 +104,7 @@ impl Refusal {
             Refusal::Narrowed | Refusal::Refused => directory::EPERM,
             Refusal::Symlink => 40,       // ELOOP
             Refusal::MountCrossing => 18, // EXDEV
-            Refusal::NotYours => file_system_contract::verb::file_grant::EBADF,
+            Refusal::NotYours => file_system_contract::start_conventions::file_grant::EBADF,
         }
     }
 }
