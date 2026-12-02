@@ -74,8 +74,8 @@ pub enum Refusal {
     /// A step would carry fewer rights than the caller asked for. `EPERM`, the answer a directory
     /// open gives when the rights it holds cannot cover the rights it asks for.
     Narrowed,
-    /// A symbolic link, which a grant never follows. `ELOOP`, the error number `O_NOFOLLOW`
-    /// answers with.
+    /// A symbolic link, which a grant never follows. `ELOOP`, the error number POSIX gives an
+    /// `O_NOFOLLOW` open that meets one.
     Symlink,
     /// A mount point, which a grant never crosses. `EXDEV`.
     MountCrossing,
