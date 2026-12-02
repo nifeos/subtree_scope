@@ -59,8 +59,8 @@ assert_eq!(table.unbind(0, 2), Ok(Some(40)));
 assert_eq!(admit(table.binding(2), 2, Handle(ROOT), None), Err(Refusal::NotYours));
 ```
 
-Each refusal answers with one error number from the Portable Operating System Interface (POSIX)
-numbering that Linux uses:
+Each refusal answers with one error number, as FreeBSD numbers it (`sys/sys/errno.h`), the
+numbering the file-service contract uses:
 
 | Refusal | Error | Number |
 |---|---|---|
@@ -69,7 +69,7 @@ numbering that Linux uses:
 | `NotADirectory` | `ENOTDIR` | 20 |
 | `IsADirectory` | `EISDIR` | 21 |
 | `Narrowed` and `Refused` | `EPERM` | 1 |
-| `Symlink` | `ELOOP` | 40 |
+| `Symlink` | `ELOOP` | 62 |
 | `MountCrossing` | `EXDEV` | 18 |
 | `NotYours` | `EBADF` | 9 |
 
