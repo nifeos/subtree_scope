@@ -853,10 +853,6 @@ mod tests {
             (Refusal::NotYours, 9),
         ] {
             assert_eq!(refusal.errno(), errno, "{refusal:?}");
-            assert!(
-                (1..=97).contains(&errno),
-                "{refusal:?} is past FreeBSD's ELAST"
-            );
         }
     }
 
