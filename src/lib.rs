@@ -74,8 +74,8 @@ pub enum Refusal {
     /// A step would carry fewer rights than the caller asked for. `EPERM`, the answer a directory
     /// open gives when the rights it holds cannot cover the rights it asks for.
     Narrowed,
-    /// A symbolic link, which a grant never follows. `ELOOP`, the error number POSIX gives an
-    /// `O_NOFOLLOW` open that meets one.
+    /// A symbolic link, which a grant never follows. `ELOOP`, the error number POSIX (the Portable
+    /// Operating System Interface) gives an `O_NOFOLLOW` open that meets one.
     Symlink,
     /// A mount point, which a grant never crosses. `EXDEV`.
     MountCrossing,
@@ -837,7 +837,7 @@ mod tests {
     }
 
     /// The numbers are FreeBSD's, as `sys/sys/errno.h` on freebsd-src main numbers them (revision
-    /// fe814492cbf0, where `ELAST` is 97), transcribed here once per refusal; a server answers a
+    /// fe814492cbf0), transcribed here once per refusal; a server answers a
     /// client with them and a client matches on them. A number that drifts from that table fails.
     #[test]
     fn each_refusal_answers_with_freebsds_errno() {
