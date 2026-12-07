@@ -16,7 +16,7 @@ directory and says what it is, and the crate decides what each answer allows. A 
 scopes each client: a badge, the number a request carries to name its client channel, is open,
 bound to one directory, sync-only or revoked.
 
-The crate is `no_std`, depends only on `file_system_contract` for its rights arithmetic, and is
+The crate is `no_std`, depends only on `moho_abi` for its rights arithmetic and its error codes, and is
 dual licensed `MIT OR Apache-2.0`. Six Kani harnesses prove its properties, and each carries a
 falsification patch that shows what turns it red.
 
@@ -26,8 +26,8 @@ A server binds badge 2 to its directory handle 40, then serves that client a pat
 has a root (node 0) holding a directory `a` (node 1) and a symbolic link `s` (node 3).
 
 ```rust
-use file_system_contract::directory::{self, Rights};
-use file_system_contract::file_system::ROOT;
+use moho_abi::file_system::ROOT;
+use moho_abi::file_system::directory::{self, Rights};
 use subtree_scope::{admit, walk, Bindings, Handle, NodeKind, Refusal};
 
 let lookup = |node: u64, name: &[u8]| match (node, name) {
@@ -59,19 +59,19 @@ assert_eq!(table.unbind(0, 2), Ok(Some(40)));
 assert_eq!(admit(table.binding(2), 2, Handle(ROOT), None), Err(Refusal::NotYours));
 ```
 
-Each refusal answers with one error number, as FreeBSD numbers it (`sys/sys/errno.h`), the
-numbering the file-service contract uses:
+Each refusal answers with one code of `moho_abi::service_error`, the table the file-service
+contract uses:
 
-| Refusal | Error | Number |
-|---|---|---|
-| `Malformed`: empty, `.`, `..`, a `/` or a zero byte | `EINVAL` | 22 |
-| `NotFound`, or a directory the grant may not descend into | `ENOENT` | 2 |
-| `NotADirectory` | `ENOTDIR` | 20 |
-| `IsADirectory` | `EISDIR` | 21 |
-| `Narrowed` and `Refused` | `EPERM` | 1 |
-| `Symlink` | `ELOOP` | 62 |
-| `MountCrossing` | `EXDEV` | 18 |
-| `NotYours` | `EBADF` | 9 |
+| Refusal | Code |
+|---|---|
+| `Malformed`: empty, `.`, `..`, a `/` or a zero byte | `InvalidInput` |
+| `NotFound`, or a directory the grant may not descend into | `NotFound` |
+| `NotADirectory` | `NotADirectory` |
+| `IsADirectory` | `IsADirectory` |
+| `Narrowed` and `Refused` | `PermissionDenied` |
+| `Symlink` | `FilesystemLoop` |
+| `MountCrossing` | `CrossesDevices` |
+| `NotYours` | `BadHandle` |
 
 ## What is proven
 

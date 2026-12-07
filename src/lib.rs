@@ -52,16 +52,17 @@
 
 #![no_std]
 
-use file_system_contract::directory::{self, Rights};
-use file_system_contract::file_system::ROOT;
+use moho_abi::file_system::ROOT;
+use moho_abi::file_system::directory::{self, Rights};
+use moho_abi::service_error::Code;
 
 /// The README's example, compiled and run as a doctest.
 #[cfg(doctest)]
 #[doc = include_str!("../README.md")]
 struct ReadmeExample;
 
-/// Why the crate refuses a path or a request. Each refusal maps to one error number at the
-/// server's boundary ([`Refusal::errno`]); the crate itself speaks no wire format.
+/// Why the crate refuses a path or a request. Each refusal maps to one error code at the
+/// server's boundary ([`Refusal::code`]); the crate itself speaks no wire format.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Refusal {
     /// A component that is not a name: empty, `.`, `..`, or holding a `/` or a zero byte. `EINVAL`.
@@ -88,23 +89,23 @@ pub enum Refusal {
 }
 
 impl Refusal {
-    /// The error number the file-service contract answers with.
+    /// The code of the services' error table the file-service contract answers with.
     ///
-    /// The numbers are the contract's own constants where it names them
-    /// ([`directory::EINVAL`], [`directory::ENOTDIR`], [`directory::EISDIR`], [`directory::EPERM`] and
-    /// [`file_system_contract::start_conventions::file_grant::EBADF`]), so a change there reaches this table. The
-    /// contract carries no constant for `ENOENT`, `ELOOP` or `EXDEV`. This function writes FreeBSD's
-    /// numbers for those three (`sys/sys/errno.h`), the numbering the whole contract uses.
-    pub const fn errno(self) -> i32 {
+    /// Each refusal has one code, named for what it says: `Malformed` is [`Code::InvalidInput`],
+    /// `NotFound` is [`Code::NotFound`], `NotADirectory` is [`Code::NotADirectory`],
+    /// `IsADirectory` is [`Code::IsADirectory`], `Narrowed` and `Refused` are
+    /// [`Code::PermissionDenied`], `Symlink` is [`Code::FilesystemLoop`], `MountCrossing` is
+    /// [`Code::CrossesDevices`] and `NotYours` is [`Code::BadHandle`].
+    pub const fn code(self) -> Code {
         match self {
-            Refusal::Malformed => directory::EINVAL,
-            Refusal::NotFound => 2, // ENOENT
-            Refusal::NotADirectory => directory::ENOTDIR,
-            Refusal::IsADirectory => directory::EISDIR,
-            Refusal::Narrowed | Refusal::Refused => directory::EPERM,
-            Refusal::Symlink => 62,       // ELOOP
-            Refusal::MountCrossing => 18, // EXDEV
-            Refusal::NotYours => file_system_contract::start_conventions::file_grant::EBADF,
+            Refusal::Malformed => Code::InvalidInput,
+            Refusal::NotFound => Code::NotFound,
+            Refusal::NotADirectory => Code::NotADirectory,
+            Refusal::IsADirectory => Code::IsADirectory,
+            Refusal::Narrowed | Refusal::Refused => Code::PermissionDenied,
+            Refusal::Symlink => Code::FilesystemLoop,
+            Refusal::MountCrossing => Code::CrossesDevices,
+            Refusal::NotYours => Code::BadHandle,
         }
     }
 }
@@ -164,7 +165,7 @@ pub fn check_path(path: &[u8]) -> Result<(), Refusal> {
 /// through the link is refused:
 ///
 /// ```
-/// use file_system_contract::directory::{self, Rights};
+/// use moho_abi::file_system::directory::{self, Rights};
 /// use subtree_scope::{walk, NodeKind, Refusal};
 ///
 /// let lookup = |node: u32, name: &[u8]| match (node, name) {
@@ -286,7 +287,7 @@ pub fn admit(
 /// # Examples
 ///
 /// ```
-/// use file_system_contract::file_system::ROOT;
+/// use moho_abi::file_system::ROOT;
 /// use subtree_scope::{admit, Binding, Bindings, Handle, Refusal};
 ///
 /// let mut table = Bindings::<4>::new();
@@ -790,7 +791,7 @@ mod tests {
                 admit(t.binding(badge), badge, Handle(7), None),
                 Err(Refusal::NotYours)
             );
-            assert_eq!(Refusal::NotYours.errno(), 9, "EBADF");
+            assert_eq!(Refusal::NotYours.code(), Code::BadHandle);
             assert_eq!(t.bind(badge, 1, 40), Err(Refusal::Refused), "as a caller");
             assert_eq!(t.bind(0, badge, 40), Err(Refusal::Refused), "as a target");
             assert_eq!(t.unbind(0, badge), Err(Refusal::Refused));
@@ -836,23 +837,22 @@ mod tests {
         assert!(r.allows(directory::rights::DESCEND));
     }
 
-    /// The numbers are FreeBSD's, as `sys/sys/errno.h` on freebsd-src main numbers them (revision
-    /// fe814492cbf0), transcribed here once per refusal; a server answers a
-    /// client with them and a client matches on them. A number that drifts from that table fails.
+    /// Each refusal answers with the code its name says, and no two meanings share a code by
+    /// accident: a client matches on the code, so a code that drifts fails here.
     #[test]
-    fn each_refusal_answers_with_freebsds_errno() {
-        for (refusal, errno) in [
-            (Refusal::Malformed, 22),
-            (Refusal::NotFound, 2),
-            (Refusal::NotADirectory, 20),
-            (Refusal::IsADirectory, 21),
-            (Refusal::Narrowed, 1),
-            (Refusal::Refused, 1),
-            (Refusal::Symlink, 62),
-            (Refusal::MountCrossing, 18),
-            (Refusal::NotYours, 9),
+    fn each_refusal_answers_with_its_code() {
+        for (refusal, code) in [
+            (Refusal::Malformed, Code::InvalidInput),
+            (Refusal::NotFound, Code::NotFound),
+            (Refusal::NotADirectory, Code::NotADirectory),
+            (Refusal::IsADirectory, Code::IsADirectory),
+            (Refusal::Narrowed, Code::PermissionDenied),
+            (Refusal::Refused, Code::PermissionDenied),
+            (Refusal::Symlink, Code::FilesystemLoop),
+            (Refusal::MountCrossing, Code::CrossesDevices),
+            (Refusal::NotYours, Code::BadHandle),
         ] {
-            assert_eq!(refusal.errno(), errno, "{refusal:?}");
+            assert_eq!(refusal.code(), code, "{refusal:?}");
         }
     }
 

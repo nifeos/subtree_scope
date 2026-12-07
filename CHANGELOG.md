@@ -6,7 +6,8 @@ sentence beside it.
 ## Unreleased
 
 - First version.
-- Error numbers are FreeBSD's (`sys/sys/errno.h`): `Refusal::Symlink` answers `ELOOP`, 62.
+- A refusal answers with a `moho_abi::service_error::Code`, through `Refusal::code`, and the crate
+  depends on `moho_abi` for it and for the rights arithmetic.
 
 ## BUGS
 
