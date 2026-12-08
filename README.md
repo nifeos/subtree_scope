@@ -1,9 +1,9 @@
 # subtree_scope
 
-[![check](https://github.com/partsfoundry/subtree_scope/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/partsfoundry/subtree_scope/actions/workflows/ci.yml?query=branch%3Amain)
-[![proofs](https://github.com/partsfoundry/subtree_scope/actions/workflows/proofs.yml/badge.svg?branch=main)](https://github.com/partsfoundry/subtree_scope/actions/workflows/proofs.yml?query=branch%3Amain)
-[![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/partsfoundry/subtree_scope#license)
-[![minimum Rust version](https://img.shields.io/badge/rust-1.88%2B-blue.svg)](https://github.com/partsfoundry/subtree_scope/blob/main/Cargo.toml)
+[![check](https://github.com/nifeos/subtree_scope/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nifeos/subtree_scope/actions/workflows/ci.yml?query=branch%3Amain)
+[![proofs](https://github.com/nifeos/subtree_scope/actions/workflows/proofs.yml/badge.svg?branch=main)](https://github.com/nifeos/subtree_scope/actions/workflows/proofs.yml?query=branch%3Amain)
+[![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/nifeos/subtree_scope#license)
+[![minimum Rust version](https://img.shields.io/badge/rust-1.88%2B-blue.svg)](https://github.com/nifeos/subtree_scope/blob/main/Cargo.toml)
 
 What a subtree grant reaches, decided in one place that a file server links and a prover checks.
 A subtree grant is a directory and everything a path can reach beneath it. A server that confines
