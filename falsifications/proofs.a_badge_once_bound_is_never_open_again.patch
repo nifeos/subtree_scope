@@ -5,10 +5,12 @@ whole endpoint back.
 
 Expected to fail: the assertion that a badge once bound is never open again.
 
+Region: 1 src/lib.rs Bindings::unbind sha256:1722e3dd7dc110e79ae4e2f6a06503ab28aa210bb10786f801e741d7ae3128b1
+
 diff --git a/src/lib.rs b/src/lib.rs
 --- a/src/lib.rs
 +++ b/src/lib.rs
-@@ -393,7 +393,7 @@
+@@ -394,7 +394,7 @@
              Binding::SyncOnly => None,
              _ => return Err(Refusal::Refused),
          };

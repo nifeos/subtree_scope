@@ -5,10 +5,12 @@ server has no window for carries the whole endpoint's authority.
 
 Expected to fail: the assertion that a badge past the table was never open.
 
+Region: 1 src/lib.rs Bindings::binding sha256:4618026a82c19653d9b0ae710e196158daadef3167778b3ad507afb001010cc5
+
 diff --git a/src/lib.rs b/src/lib.rs
 --- a/src/lib.rs
 +++ b/src/lib.rs
-@@ -346,7 +346,7 @@
+@@ -347,7 +347,7 @@
          match Self::index(badge) {
              Some(0) => Binding::Unbound,
              Some(i) => self.state[i],

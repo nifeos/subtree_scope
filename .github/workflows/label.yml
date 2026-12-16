@@ -2,9 +2,11 @@ name: architect label
 on:
   pull_request:
     types: [opened, reopened, synchronize]
+# actions: write reruns the hold runs after the labeler removes a needs-architect no rule supports.
 permissions:
   contents: read
   pull-requests: write
+  actions: write
 jobs:
   label:
-    uses: partsfoundry/crate-workflows/.github/workflows/label.yml@92aec34c63b12f234a264d6a7c19ef6195cd1123 # v24
+    uses: partsfoundry/crate-workflows/.github/workflows/label.yml@13e25d7cebf4815b1820d3419ab2f412b979ee58 # v30
