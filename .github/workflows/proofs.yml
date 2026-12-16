@@ -2,15 +2,27 @@ name: proofs
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
+  # A merge queue builds each entry on the current main and asks the required checks to report on
+  # that commit, so Kani and the falsification replays run again there. A workflow without this
+  # trigger starts no run for an entry, which then waits for checks that never arrive;
+  # `checks_requested` is the only activity type a merge group has.
+  merge_group:
+    types: [checks_requested]
   # The push on main is what the release gate reads. A pull request's runs are recorded at the
   # pull request's head SHA, never at the merge commit a release dispatches at, so without this
   # trigger no release can pass the gate.
   push:
     branches: [main]
+  # For a push event GitHub lost: a dispatch on main runs the same jobs at the same commit, and the
+  # release gate accepts it there and on no other branch.
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   # Kani, the falsification replay and, for a crate that depends on loom, its loom models. A crate
   # whose models need a preemption bound passes `loom-max-preemptions: <n>` under `with:`.
   proofs:
-    uses: partsfoundry/crate-workflows/.github/workflows/proofs.yml@92aec34c63b12f234a264d6a7c19ef6195cd1123 # v24
+    uses: partsfoundry/crate-workflows/.github/workflows/proofs.yml@13e25d7cebf4815b1820d3419ab2f412b979ee58 # v30
+    with:
+      # A crate started from this scaffold records its first patch, so every hunk carries a Region: line.
+      require-falsification-regions: true

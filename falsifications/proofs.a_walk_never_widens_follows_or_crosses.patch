@@ -4,10 +4,12 @@ The defect: `check_landing` lets a walk step through a symbolic link.
 
 Expected to fail: the assertion that a successful walk went through nothing but directories.
 
+Region: 1 src/lib.rs check_landing sha256:4548f62af3c77458706fdb00fd53057ab61f38b69432952ead4ca945df41cd29
+
 diff --git a/src/lib.rs b/src/lib.rs
 --- a/src/lib.rs
 +++ b/src/lib.rs
-@@ -217,7 +217,7 @@
+@@ -218,7 +218,7 @@
  /// step of every verb goes through here, as every step of [`walk`] does.
  pub fn check_landing(kind: NodeKind, want_directory: bool) -> Result<(), Refusal> {
      match (kind, want_directory) {

@@ -4,10 +4,12 @@ The defect: `admit` lets a bound badge use any open handle, not only the ones it
 
 Expected to fail: the assertion that an admitted handle is the root or one the badge owns.
 
+Region: 1 src/lib.rs admit sha256:587a1fb92af10f27300db89e61c8dd0b903adce33be4d55f0e80675ecf5c86eb
+
 diff --git a/src/lib.rs b/src/lib.rs
 --- a/src/lib.rs
 +++ b/src/lib.rs
-@@ -273,7 +273,7 @@
+@@ -274,7 +274,7 @@
          Binding::Unbound => Ok(requested),
          Binding::Revoked => Err(Refusal::NotYours),
          Binding::Bound { root } if requested == ROOT => Ok(root),

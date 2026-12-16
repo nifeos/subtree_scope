@@ -4,10 +4,12 @@ The defect: `is_name` forgets `..`. A path could then go up out of the grant.
 
 Expected to fail: the assertion inside the lookup that no step is `..`.
 
+Region: 1 src/lib.rs is_name sha256:714ca78e065fbcc0548d0d06161c6a401dc55b796e0f1196652af7254f1c3257
+
 diff --git a/src/lib.rs b/src/lib.rs
 --- a/src/lib.rs
 +++ b/src/lib.rs
-@@ -127,7 +127,6 @@
+@@ -128,7 +128,6 @@
  pub fn is_name(component: &[u8]) -> bool {
      !component.is_empty()
          && component != b"."
