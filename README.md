@@ -161,14 +161,17 @@ Both confine path resolution beneath a directory, and both read paths that this 
 
 [`openat2(2)`](https://man7.org/linux/man-pages/man2/openat2.2.html) is a Linux system call, so
 the kernel enforces it on a real filesystem; what follows comes from its manual page in
-man-pages-6.20. Its `RESOLVE_BENEATH` flag fails the call when any
+man-pages-6.21. Its `RESOLVE_BENEATH` flag fails the call when any
 component of the resolution is not a descendant of the starting directory, and it rejects
 absolute paths and absolute symbolic links. A `..` or a relative link that stays beneath still
-resolves. `RESOLVE_NO_SYMLINKS` refuses every link with `ELOOP`, and `RESOLVE_NO_XDEV` refuses a
-mount crossing with `EXDEV`. This crate's walk behaves like all three flags together, with one
-difference: it refuses every `..` with `EINVAL`, even one that would stay beneath. The man page
-lists `EAGAIN` for a race in which the kernel cannot rule out an escape through `..`; a walk here
-never resolves `..`, so it has no such case.
+resolves. `RESOLVE_NO_SYMLINKS` refuses a symbolic link or a magic link with `ELOOP`, with one
+exception: when `how.flags` holds both `O_PATH` and `O_NOFOLLOW` and the last component is a link,
+the call returns an `O_PATH` file descriptor to the link itself. `RESOLVE_NO_XDEV` refuses a mount
+crossing with `EXDEV`. This crate refuses links and mount crossings too: `walk` at every component
+before the last, and `check_landing` at the last, with no exception. It differs again in refusing
+every `..` with `EINVAL`, even one that would stay beneath. The man page lists `EAGAIN` for a race
+in which the kernel cannot rule out an escape through `..`; a walk here never resolves `..`, so it
+has no such case.
 
 [`cap-std`](https://github.com/bytecodealliance/cap-std) 4.0.3 gives a Rust program a `Dir` type whose
 methods open only paths beneath it, using `openat2` on Linux 5.6 and newer. It follows a symbolic

@@ -12,5 +12,5 @@ read = 2026-12-01
 [[project]]
 name = "openat2"
 repository = "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git"
-revision = "man-pages-6.20"
-read = 2026-12-01
+revision = "man-pages-6.21"
+read = 2026-12-23
