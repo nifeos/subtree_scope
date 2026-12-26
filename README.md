@@ -154,6 +154,9 @@ Each patch's opening lines name the check it expects to fail.
 - The proofs are bounded: paths of up to five bytes over `/`, `.`, a letter and the zero byte, a
   table of three badges, and sequences of four binds and unbinds. No loop changes its behavior past
   these bounds, but that claim rests on reading the code, not on a proof.
+- The crate does not build for a 32-bit target that has 64-bit atomics, such as
+  `i686-unknown-linux-musl`, because its dependency `moho_abi` refuses to. A 32-bit target without
+  them, such as `thumbv7em-none-eabi`, builds, but no check covers it.
 
 ## How it differs from openat2 and cap-std
 

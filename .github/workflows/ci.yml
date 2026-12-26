@@ -32,5 +32,6 @@ jobs:
       exclude-features: ''
       # The soak publishes nothing, so the manifest carries publish = false on purpose.
       allow-unpublished: true
-      # The crate's dependency moho_abi refuses to build where a pointer is narrower than 64 bits.
+      # The job's target, i686-unknown-linux-musl, is 32-bit with 64-bit atomics, and the dependency
+      # moho_abi refuses to build there. It builds on a 32-bit target without 64-bit atomics.
       test-32-bit: false
