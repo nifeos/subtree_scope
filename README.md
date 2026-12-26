@@ -105,7 +105,7 @@ example among them.
 ### Running the proofs
 
 Install Kani first: run `cargo install --locked
-kani-verifier --version 0.68.0`, then `cargo kani setup`. Setup downloads a model checker and the
+kani-verifier --version 0.69.0`, then `cargo kani setup`. Setup downloads a model checker and the
 Rust toolchain Kani pins, so it needs network access. Then run every harness:
 
 ```sh
